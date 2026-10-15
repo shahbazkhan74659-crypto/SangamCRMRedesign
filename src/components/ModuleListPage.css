@@ -1,6 +1,6 @@
 .module-list-page {
   position: fixed;
-  top: 50px;
+  top: 46px;
   left: 55px;
   right: 0;
   bottom: 31px;
@@ -28,20 +28,21 @@
 }
 
 .bc-link {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: #3a5199;
   text-decoration: none;
 }
 
 .bc-sep {
-  font-size: 14px;
-  color: #64748b;
+  font-size: 13px;
+  font-weight: 400;
+  color: #cbd5e1;
 }
 
 .bc-current {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   color: #1e293b;
 }
 

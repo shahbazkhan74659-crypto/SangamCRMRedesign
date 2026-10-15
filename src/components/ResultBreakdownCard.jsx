@@ -1,16 +1,28 @@
-const POSITIVE_COLOR = '#1CC88A'
-const NEGATIVE_COLOR = '#E74A3B'
+import { hexToRgba } from '../utils/color'
 
-function ResultRow({ label, value, pill, color }) {
+function ResultCell({ label, value, dot, pill, pillColor }) {
   return (
-    <div className="result-row">
-      <span className="result-label">{label}</span>
+    <div className="result-cell">
+      {dot && (
+        <div className="result-cell-label-row">
+          <span className="result-cell-dot" style={{ background: dot }} />
+          <span className="result-cell-label">{label}</span>
+        </div>
+      )}
+      {!dot && <span className="result-cell-label">{label}</span>}
       {pill ? (
-        <span className="result-pill" style={{ background: color }}>
+        <span
+          className="result-cell-pill"
+          style={{
+            color: pillColor,
+            background: hexToRgba(pillColor, 0.12),
+            borderColor: hexToRgba(pillColor, 0.35),
+          }}
+        >
           {value}
         </span>
       ) : (
-        <span className="result-value" style={{ color }}>
+        <span className="result-cell-value" style={{ color: dot || pillColor }}>
           {value}
         </span>
       )}
@@ -18,31 +30,23 @@ function ResultRow({ label, value, pill, color }) {
   )
 }
 
-function ResultBreakdownCard({ title, accent, positiveItems, negativeItems }) {
-  const match = title.match(/^(.+?)\s*(\(.+\))$/)
-  const name = match ? match[1] : title
-  const countLabel = match ? match[2] : ''
-
+function ResultBreakdownCard({ title, count, accent, columns, items }) {
   return (
     <div className="tile tile--full">
-      <div className="tile-card result-card" style={{ borderLeftColor: accent }}>
+      <div className="result-card" style={{ borderLeftColor: accent }}>
         <div className="result-card-header">
-          {name}
-          {countLabel && (
-            <span style={{ color: accent }}> {countLabel}</span>
-          )}
+          <span className="result-card-title">{title}</span>
+          <span
+            className="result-card-count"
+            style={{ color: accent, background: hexToRgba(accent, 0.12), borderColor: hexToRgba(accent, 0.35) }}
+          >
+            ({count})
+          </span>
         </div>
-        <div className="result-output-data">
-          <div className="result-col positive-col">
-            {positiveItems.map((item) => (
-              <ResultRow key={item.label} {...item} color={POSITIVE_COLOR} />
-            ))}
-          </div>
-          <div className="result-col negative-col">
-            {negativeItems.map((item) => (
-              <ResultRow key={item.label} {...item} color={NEGATIVE_COLOR} />
-            ))}
-          </div>
+        <div className="result-grid" style={{ gridTemplateColumns: `repeat(${columns}, 1fr)` }}>
+          {items.map((item) => (
+            <ResultCell key={item.label} {...item} />
+          ))}
         </div>
       </div>
     </div>

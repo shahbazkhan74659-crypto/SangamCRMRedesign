@@ -1,4 +1,14 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import './HeaderToolbar.css'
+
+const PROFILE_MENU_ITEMS = [
+  { label: 'Profile', icon: 'fa-user' },
+  { label: 'Admin', icon: 'fa-cogs', to: '/admin/panel' },
+  { label: 'Take Break', icon: 'fa-coffee' },
+  { label: 'Enjay Support', icon: 'fa-user' },
+  { label: 'General Videos', icon: 'fa-play' },
+]
 
 function NewBadge() {
   return <span className="badge-new">NEW</span>
@@ -10,6 +20,20 @@ function CountBadge({ count }) {
 }
 
 function HeaderToolbar() {
+  const [profileOpen, setProfileOpen] = useState(false)
+  const profileRef = useRef(null)
+
+  useEffect(() => {
+    if (!profileOpen) return undefined
+    const handleClickOutside = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setProfileOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [profileOpen])
+
   return (
     <ul className="header-toolbar">
       <li className="toolbar-item" title="Active Call Campaign">
@@ -18,8 +42,8 @@ function HeaderToolbar() {
             <svg
               className="icon-call-campaign-svg"
               viewBox="0 0 24 24"
-              width="14"
-              height="14"
+              width="12"
+              height="12"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
@@ -35,26 +59,26 @@ function HeaderToolbar() {
 
       <li className="toolbar-item" title="Users availability">
         <a className="toolbar-link" href="#">
-          <i className="fas fa-users" />
+          <i className="fas fa-users toolbar-icon" />
         </a>
       </li>
 
       <li className="toolbar-item" title="View Calendar">
         <a className="toolbar-link" href="#">
-          <i className="fas fa-calendar-alt icon-calendar" />
+          <i className="fas fa-calendar-alt icon-calendar toolbar-icon" />
         </a>
       </li>
 
       <li className="toolbar-item" title="Sampark Setu Connectivity">
         <a className="toolbar-link" href="#">
-          <i className="fas fa-network-wired icon-sampark" />
+          <i className="fas fa-network-wired icon-sampark toolbar-icon" />
           <NewBadge />
         </a>
       </li>
 
       <li className="toolbar-item toolbar-item--relative" title="Live Call Dashboard">
         <a className="toolbar-link" href="#">
-          <i className="fas fa-desktop icon-live-dashboard" />
+          <i className="fas fa-desktop icon-live-dashboard toolbar-icon" />
           <i className="fas fa-phone-alt icon-live-call-phone" />
           <i className="fas fa-circle icon-live-call-dot" />
         </a>
@@ -62,53 +86,109 @@ function HeaderToolbar() {
 
       <li className="toolbar-item" title="Call Script">
         <a className="toolbar-link" href="#">
-          <i className="fas fa-scroll icon-call-script" />
+          <i className="fas fa-scroll icon-call-script toolbar-icon" />
         </a>
       </li>
 
       <li className="toolbar-item" title="Find Duplicate Records">
         <a className="toolbar-link" href="#">
-          <i className="far fa-file icon-duplicate-file" />
+          <i className="far fa-file icon-duplicate-file toolbar-icon" />
           <i className="fa fa-search icon-duplicate-search" />
         </a>
       </li>
 
       <li className="toolbar-item toolbar-item--relative" title="Celebration">
         <a className="toolbar-link" href="#">
-          <i className="fas fa-birthday-cake" />
+          <i className="fas fa-birthday-cake toolbar-icon" />
           <CountBadge count={0} />
         </a>
       </li>
 
       <li className="toolbar-item toolbar-item--relative toolbar-item--wide" title="Clock In">
         <a className="toolbar-link" href="#">
-          <i className="fas fa-clock icon-clock-in" />
+          <i className="fas fa-clock icon-clock-in toolbar-icon" />
           <NewBadge />
         </a>
       </li>
 
       <li className="toolbar-item toolbar-item--relative" title="Notifications">
         <a className="toolbar-link" href="#">
-          <i className="fas fa-bell" />
-          <CountBadge count={4} />
+          <i className="fas fa-bell toolbar-icon" />
+          <CountBadge count={0} />
         </a>
       </li>
 
       <li className="toolbar-item toolbar-item--relative" title="Mentions">
         <a className="toolbar-link" href="#">
-          <i className="fas fa-at" />
+          <i className="fas fa-at toolbar-icon" />
           <NewBadge />
         </a>
       </li>
 
       <li className="topbar-divider" aria-hidden="true" />
 
-      <li className="toolbar-item header-profile">
-        <a className="toolbar-link profile-link" href="#">
+      <li className="toolbar-item header-profile" ref={profileRef}>
+        <a className="toolbar-link profile-link" href="#" onClick={(e) => e.preventDefault()}>
           <span className="profile-avatar">SK</span>
           <span className="profile-name">Shahbaz Khan</span>
-          <i className="fas fa-caret-down profile-caret" />
+          <i
+            className="fas fa-caret-down profile-caret"
+            role="button"
+            tabIndex={0}
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              setProfileOpen((open) => !open)
+            }}
+          />
         </a>
+
+        {profileOpen && (
+          <div className="profile-dropdown">
+            {PROFILE_MENU_ITEMS.map((item) =>
+              item.to ? (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  className="profile-dropdown-item"
+                  onClick={() => setProfileOpen(false)}
+                >
+                  <i className={`fas ${item.icon}`} aria-hidden="true" />
+                  {item.label}
+                </Link>
+              ) : (
+                <a
+                  key={item.label}
+                  href="#"
+                  className="profile-dropdown-item"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    setProfileOpen(false)
+                  }}
+                >
+                  <i className={`fas ${item.icon}`} aria-hidden="true" />
+                  {item.label}
+                </a>
+              )
+            )}
+
+            <div className="profile-dropdown-divider" />
+
+            <a
+              href="#"
+              className="profile-dropdown-item"
+              onClick={(e) => {
+                e.preventDefault()
+                setProfileOpen(false)
+              }}
+            >
+              <i className="fas fa-sign-out-alt" aria-hidden="true" />
+              Logout
+            </a>
+
+            <div className="profile-dropdown-version">v132.15.4</div>
+          </div>
+        )}
       </li>
     </ul>
   )

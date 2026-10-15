@@ -1,6 +1,6 @@
 .dp-page {
   position: fixed;
-  top: 50px;
+  top: 46px;
   left: 55px;
   right: 0;
   bottom: 31px;
@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .dp-breadcrumb a {
@@ -35,11 +35,13 @@
 }
 
 .dp-breadcrumb-sep {
-  color: #64748b;
+  font-weight: 400;
+  color: #cbd5e1;
 }
 
 .dp-breadcrumb-current {
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   color: #1e293b;
 }
 
@@ -436,7 +438,7 @@
 
 .dp-ribbon-panel {
   position: fixed;
-  top: 50px;
+  top: 46px;
   bottom: 31px;
   right: -217px;
   width: 217px;

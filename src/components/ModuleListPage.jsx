@@ -5,6 +5,7 @@ import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-quartz.css'
 import { getModuleConfig } from '../data/moduleListConfigs'
+import ListViewSkeleton from './ListViewSkeleton'
 import './ModuleListPage.css'
 
 ModuleRegistry.registerModules([AllCommunityModule])
@@ -211,6 +212,14 @@ export default function ModuleListPage({ config, siblings = [], modulePath, grou
   const [openTabMenu, setOpenTabMenu] = useState(null)
   const tabsRowRef = useRef(null)
 
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    setLoading(true)
+    const timer = setTimeout(() => setLoading(false), 500)
+    return () => clearTimeout(timer)
+  }, [modulePath])
+
   const dropdownTabsMode = groupLabel === 'Sales' && selectedCount === 1
 
   useEffect(() => {
@@ -304,6 +313,14 @@ export default function ModuleListPage({ config, siblings = [], modulePath, grou
   const { page, totalPages, rowCount, pageSize } = pageInfo
   const rangeStart = rowCount === 0 ? 0 : page * pageSize + 1
   const rangeEnd = Math.min(rowCount, (page + 1) * pageSize)
+
+  if (loading) {
+    return (
+      <div className="module-list-page">
+        <ListViewSkeleton />
+      </div>
+    )
+  }
 
   return (
     <div className="module-list-page">

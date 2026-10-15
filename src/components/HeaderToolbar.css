@@ -25,79 +25,87 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: #cbd5e1;
   font-size: 14px;
   text-decoration: none;
   cursor: pointer;
   position: relative;
+  transition: transform 0.08s ease, color 0.15s ease;
+}
+
+.toolbar-link:hover {
+  transform: translateY(-2px);
+  color: #fff;
+}
+
+.toolbar-icon {
+  font-size: 14px;
 }
 
 .icon-call-campaign-circle {
-  width: 20px;
-  height: 21px;
-  border-radius: 50%;
-  background: #fff;
+  width: 19px;
+  height: 19px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .icon-call-campaign-svg {
-  color: #02b740;
+  color: inherit;
 }
 
 .icon-calendar {
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .icon-sampark {
-  font-size: 18px;
+  font-size: 14px;
 }
 
 .icon-live-dashboard {
-  font-size: 19px;
+  font-size: 14px;
 }
 
 .icon-live-call-phone {
   position: absolute;
-  top: 17px;
-  left: 19px;
-  font-size: 9px;
+  top: 12px;
+  left: 14px;
+  font-size: 8px;
   color: #fff;
 }
 
 .icon-live-call-dot {
   position: absolute;
   top: 2px;
-  left: 5px;
+  left: 3px;
   font-size: 4px;
   color: #fff;
 }
 
 .icon-call-script {
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .icon-duplicate-file {
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .icon-duplicate-search {
   position: relative;
-  top: 6px;
-  left: -7px;
-  font-size: 14px;
+  top: 5px;
+  left: -6px;
+  font-size: 12px;
 }
 
 .icon-clock-in {
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .badge-new {
   position: absolute;
-  top: -8px;
+  bottom: -10px;
   right: -10px;
-  background: #00b894;
+  background: #10b981;
   color: #fff;
   font-size: 8px;
   font-weight: 700;
@@ -123,14 +131,74 @@
 
 .topbar-divider {
   width: 1px;
-  height: 38px;
-  margin: 0 16px;
-  border-right: 1px solid #e3e6f0;
+  height: 20px;
+  margin: 0 8px;
+  border-right: 1px solid rgba(51, 65, 85, 0.7);
   list-style: none;
 }
 
 .header-profile {
+  position: relative;
   margin: 0 0 0 4px;
+}
+
+.profile-caret {
+  cursor: pointer;
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  width: 174px;
+  background: #fff;
+  border: 1px solid #e3e6f0;
+  border-radius: 6px;
+  box-shadow: rgba(58, 59, 69, 0.2) 0px 2px 4px 0px;
+  padding: 8px 0 0;
+  z-index: 1040;
+}
+
+.profile-dropdown-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 4px 24px;
+  border: none;
+  background: transparent;
+  color: rgb(58, 59, 69);
+  font-size: 13.6px;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.profile-dropdown-item:hover {
+  background-color: #f8f9fc;
+  color: rgb(46, 47, 55);
+}
+
+.profile-dropdown-item i {
+  flex-shrink: 0;
+  width: 15px;
+  margin-right: 8px;
+  font-size: 12px;
+  color: #6e707e;
+  text-align: center;
+}
+
+.profile-dropdown-divider {
+  height: 1px;
+  margin: 8px 0;
+  background-color: #eaecf4;
+}
+
+.profile-dropdown-version {
+  padding: 5px 0 10px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #b7b9cc;
 }
 
 .profile-link {
@@ -138,30 +206,35 @@
   gap: 8px;
 }
 
+.profile-link:hover {
+  transform: none;
+}
+
 .profile-avatar {
-  width: 35px;
-  height: 35px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  border: 2px solid #f5f5f5;
-  background: #2d2d9f;
+  border: none;
+  background: linear-gradient(to top right, #2563eb, #6366f1);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
 .profile-name {
-  color: #fff;
+  color: #e2e8f0;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .profile-caret {
-  color: #fff;
+  display: inline-block;
+  color: #94a3b8;
   font-size: 14px;
   margin-left: 4px;
 }

@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Routes, Route, Link, Outlet, useLocation } from 'react-router-dom'
 import './App.css'
 import HeaderToolbar from './components/HeaderToolbar'
@@ -6,6 +6,8 @@ import Dashboard from './components/Dashboard'
 import Footer from './components/Footer'
 import ModuleListPage from './components/ModuleListPage'
 import DetailPage from './components/DetailPage'
+import AdminPanel from './components/AdminPanel'
+import DashboardSkeleton from './components/DashboardSkeleton'
 import { getModuleConfig, getModulePath } from './data/moduleListConfigs'
 
 const CI = ['Create', 'Import']
@@ -144,18 +146,14 @@ function Layout() {
           </a>
         </div>
         <div className="global-search">
-          <input
-            type="text"
-            placeholder="Global Search (Ctrl + G)"
-          />
-          <button type="button" className="global-search-btn" aria-label="Search">
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"
-              />
-            </svg>
-          </button>
+          <svg className="global-search-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"
+            />
+          </svg>
+          <input type="text" placeholder="Global Search..." />
+          <kbd className="global-search-kbd">Ctrl + G</kbd>
         </div>
 
         <HeaderToolbar />
@@ -324,6 +322,12 @@ function Layout() {
             </span>
             <span className="sidebar-footer-label">Group Notices</span>
           </button>
+          <Link to="/admin/panel" className="sidebar-footer-link">
+            <span className="sidebar-footer-icon">
+              <i className="fas fa-cogs" aria-hidden="true" />
+            </span>
+            <span className="sidebar-footer-label">Admin Panel</span>
+          </Link>
         </div>
       </aside>
 
@@ -349,10 +353,18 @@ function Layout() {
 }
 
 function App() {
+  const [bootPhase, setBootPhase] = useState('skeleton') // 'skeleton' -> 'ready'
+
+  useEffect(() => {
+    const timer = setTimeout(() => setBootPhase('ready'), 1000)
+    return () => clearTimeout(timer)
+  }, [])
+
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Dashboard />} />
+        <Route index element={bootPhase === 'skeleton' ? <DashboardSkeleton /> : <Dashboard />} />
+        <Route path="admin/panel" element={<AdminPanel />} />
         {SIDEBAR_MODULES.map((module) => {
           const siblings = module.children.map((c) => ({
             name: c.name,

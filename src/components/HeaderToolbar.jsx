@@ -128,19 +128,17 @@ function HeaderToolbar() {
       <li className="topbar-divider" aria-hidden="true" />
 
       <li className="toolbar-item header-profile" ref={profileRef}>
-        <a className="toolbar-link profile-link" href="#" onClick={(e) => e.preventDefault()}>
+        <a
+          className="toolbar-link profile-link"
+          href="#"
+          onClick={(e) => {
+            e.preventDefault()
+            setProfileOpen((open) => !open)
+          }}
+        >
           <span className="profile-avatar">SK</span>
           <span className="profile-name">Shahbaz Khan</span>
-          <i
-            className="fas fa-caret-down profile-caret"
-            role="button"
-            tabIndex={0}
-            onClick={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              setProfileOpen((open) => !open)
-            }}
-          />
+          <i className="fas fa-caret-down profile-caret" aria-hidden="true" />
         </a>
 
         {profileOpen && (

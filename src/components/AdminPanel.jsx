@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ADMIN_PANEL_GROUPS, ADMIN_PANEL_TINTS } from '../data/adminPanelConfig'
 import AdminPanelSkeleton from './AdminPanelSkeleton'
 import './AdminPanel.css'
+
+const SECTION_LINKS = {
+  Scorecard: '/admin/scorecard',
+}
 
 function filterGroup(group, query) {
   if (!query) return group
@@ -24,7 +29,7 @@ function AdminPanel() {
   const scrollRef = useRef(null)
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 500)
+    const timer = setTimeout(() => setLoading(false), 1000)
     return () => clearTimeout(timer)
   }, [])
 
@@ -129,10 +134,17 @@ function AdminPanel() {
               <ul className="ap-sections">
                 {group.sections.map((section) => (
                   <li className="ap-section" key={section.title}>
-                    <button type="button" className="ap-section-title">
-                      {section.title}
-                      <i className="fas fa-chevron-right ap-section-chevron" aria-hidden="true" />
-                    </button>
+                    {SECTION_LINKS[section.title] ? (
+                      <Link to={SECTION_LINKS[section.title]} className="ap-section-title">
+                        {section.title}
+                        <i className="fas fa-chevron-right ap-section-chevron" aria-hidden="true" />
+                      </Link>
+                    ) : (
+                      <button type="button" className="ap-section-title">
+                        {section.title}
+                        <i className="fas fa-chevron-right ap-section-chevron" aria-hidden="true" />
+                      </button>
+                    )}
                     <ul className="ap-bullets">
                       {section.bullets.map((bullet) => (
                         <li key={bullet}>{bullet}</li>

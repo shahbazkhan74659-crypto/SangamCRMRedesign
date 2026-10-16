@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Routes, Route, Link, Outlet, useLocation } from 'react-router-dom'
 import './App.css'
 import HeaderToolbar from './components/HeaderToolbar'
@@ -7,7 +7,8 @@ import Footer from './components/Footer'
 import ModuleListPage from './components/ModuleListPage'
 import DetailPage from './components/DetailPage'
 import AdminPanel from './components/AdminPanel'
-import DashboardSkeleton from './components/DashboardSkeleton'
+import DashboardSettings from './components/DashboardSettings'
+import ScorecardConfig from './components/ScorecardConfig'
 import { getModuleConfig, getModulePath } from './data/moduleListConfigs'
 
 const CI = ['Create', 'Import']
@@ -107,16 +108,31 @@ const SIDEBAR_MODULES = [
   },
 ]
 
+const DASHBOARD_SELECTION_OPTIONS = [
+  'My Dashboard',
+  'My Team Dashboard',
+  'Selected User Dashboard',
+  'Selected Teams Dashboard',
+]
+
+// Only two mock datasets exist (single user vs. team-aggregated); the
+// "Selected User/Teams" variants reuse whichever shape they resemble.
+const DASHBOARD_VIEW_BY_OPTION = {
+  'My Dashboard': 'mine',
+  'My Team Dashboard': 'team',
+  'Selected User Dashboard': 'mine',
+  'Selected Teams Dashboard': 'team',
+}
+
 function Layout() {
-  const [openModules, setOpenModules] = useState({})
   const [moduleSearch, setModuleSearch] = useState('')
   const [flyout, setFlyout] = useState(null)
+  const [dashboardMenuOpen, setDashboardMenuOpen] = useState(false)
+  const [dashboardLabel, setDashboardLabel] = useState('My Dashboard')
+  const dashboardMenuRef = useRef(null)
   const location = useLocation()
   const isDashboard = location.pathname === '/'
-
-  const toggleModule = (label) => {
-    setOpenModules((prev) => ({ ...prev, [label]: !prev[label] }))
-  }
+  const dashboardView = DASHBOARD_VIEW_BY_OPTION[dashboardLabel] ?? 'mine'
 
   const showFlyout = (e, actions) => {
     const rect = e.currentTarget.getBoundingClientRect()
@@ -125,17 +141,28 @@ function Layout() {
 
   const hideFlyout = () => setFlyout(null)
 
+  useEffect(() => {
+    if (!dashboardMenuOpen) return
+    const onPointerDown = (e) => {
+      if (dashboardMenuRef.current && !dashboardMenuRef.current.contains(e.target)) {
+        setDashboardMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    return () => document.removeEventListener('mousedown', onPointerDown)
+  }, [dashboardMenuOpen])
+
   const searchQuery = moduleSearch.trim().toLowerCase()
   const isSearching = searchQuery.length > 0
 
-  const visibleModules = SIDEBAR_MODULES.filter((module) => {
-    if (!isSearching) return true
-    const labelMatch = module.label.toLowerCase().includes(searchQuery)
-    const childMatch = module.children.some((item) =>
+  const visibleModules = SIDEBAR_MODULES.map((module) => {
+    if (!isSearching) return module
+    if (module.label.toLowerCase().includes(searchQuery)) return module
+    const children = module.children.filter((item) =>
       item.name.toLowerCase().includes(searchQuery)
     )
-    return labelMatch || childMatch
-  })
+    return children.length ? { ...module, children } : null
+  }).filter(Boolean)
 
   return (
     <div id="app">
@@ -166,11 +193,11 @@ function Layout() {
             <a href="/">Dashboard</a>
           </li>
           <li className="breadcrumb-item active">
-            <span>My Dashboard</span>
+            <span>{dashboardLabel}</span>
           </li>
         </ol>
         <div className="subheader-actions">
-          <button type="button" className="subheader-btn" aria-label="Settings">
+          <Link to="/dashboard/settings" className="subheader-btn" aria-label="Settings">
             <svg
               viewBox="0 0 24 24"
               width="15"
@@ -185,14 +212,40 @@ function Layout() {
               <circle cx="12" cy="12" r="3" />
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
             </svg>
-          </button>
-          <button type="button" className="subheader-btn" aria-label="More options">
-            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
-              <circle cx="5" cy="12" r="2.4" fill="currentColor" />
-              <circle cx="12" cy="12" r="2.4" fill="currentColor" />
-              <circle cx="19" cy="12" r="2.4" fill="currentColor" />
-            </svg>
-          </button>
+          </Link>
+          <div className="dashboard-menu" ref={dashboardMenuRef}>
+            <button
+              type="button"
+              className="subheader-btn"
+              aria-label="More options"
+              aria-expanded={dashboardMenuOpen}
+              onClick={() => setDashboardMenuOpen((open) => !open)}
+            >
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                <circle cx="5" cy="12" r="2.4" fill="currentColor" />
+                <circle cx="12" cy="12" r="2.4" fill="currentColor" />
+                <circle cx="19" cy="12" r="2.4" fill="currentColor" />
+              </svg>
+            </button>
+            {dashboardMenuOpen && (
+              <div className="dashboard-menu-panel">
+                <p className="dashboard-menu-heading">Dashboard Selection</p>
+                {DASHBOARD_SELECTION_OPTIONS.map((option) => (
+                  <button
+                    type="button"
+                    className={`dashboard-menu-item${option === dashboardLabel ? ' active' : ''}`}
+                    key={option}
+                    onClick={() => {
+                      setDashboardLabel(option)
+                      setDashboardMenuOpen(false)
+                    }}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
       )}
@@ -220,93 +273,44 @@ function Layout() {
             {visibleModules.length === 0 && (
               <li className="sidebar-nav-empty">No modules found</li>
             )}
-            {visibleModules.map((module) => {
-              const childMatch = isSearching
-                ? module.children.find((item) =>
-                    item.name.toLowerCase().includes(searchQuery)
-                  )
-                : null
-              const isOpen = isSearching
-                ? Boolean(childMatch)
-                : !!openModules[module.label]
-              return (
-                <li
-                  className={`sidebar-nav-item${isOpen ? ' open' : ''}`}
-                  key={module.label}
-                >
-                  <div
-                    className="sidebar-nav-link"
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => toggleModule(module.label)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        toggleModule(module.label)
-                      }
-                    }}
-                    aria-expanded={isOpen}
-                  >
-                    <span
-                      className="sidebar-nav-icon"
-                      style={{ backgroundColor: module.color }}
-                    >
-                      {module.initials}
-                    </span>
-                    <Link
-                      to={getModulePath(module.label, module.children[0].name)}
-                      className="sidebar-nav-label"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {module.label}
-                    </Link>
-                    <svg
-                      className={`sidebar-nav-caret${isOpen ? ' open' : ''}`}
-                      viewBox="0 0 24 24"
-                      width="14"
-                      height="14"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M6 9l6 6 6-6" />
-                    </svg>
-                  </div>
-                  <div
-                    className={`sidebar-submenu-wrap${isOpen ? ' open' : ''}`}
-                  >
-                    <ul className="sidebar-submenu">
-                      {module.children.map((item) => (
-                        <li
-                          className="sidebar-submenu-item"
-                          key={item.name}
-                          onMouseEnter={
-                            item.actions.length > 0
-                              ? (e) => showFlyout(e, item.actions)
-                              : undefined
-                          }
-                          onMouseLeave={
-                            item.actions.length > 0 ? hideFlyout : undefined
-                          }
-                        >
-                          <Link
-                            to={getModulePath(module.label, item.name)}
-                            className={`sidebar-submenu-link${
-                              item === childMatch ? ' match' : ''
-                            }`}
-                          >
-                            {item.name}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+            {visibleModules.map((module) => (
+              <Fragment key={module.label}>
+                <li className="sidebar-nav-label" aria-hidden="true">
+                  <span className="sidebar-nav-label-text">{module.label}</span>
                 </li>
-              )
-            })}
+                {module.children.map((item) => (
+                  <li
+                    className="sidebar-nav-item"
+                    key={`${module.label}-${item.name}`}
+                    onMouseEnter={
+                      item.actions.length > 0
+                        ? (e) => showFlyout(e, item.actions)
+                        : undefined
+                    }
+                    onMouseLeave={
+                      item.actions.length > 0 ? hideFlyout : undefined
+                    }
+                  >
+                    <Link
+                      to={getModulePath(module.label, item.name)}
+                      className={`sidebar-nav-link${
+                        isSearching && item.name.toLowerCase().includes(searchQuery)
+                          ? ' match'
+                          : ''
+                      }`}
+                    >
+                      <span
+                        className="sidebar-nav-icon"
+                        style={{ backgroundColor: module.color }}
+                      >
+                        {item.name.slice(0, 2).toUpperCase()}
+                      </span>
+                      <span className="sidebar-nav-link-text">{item.name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </Fragment>
+            ))}
           </ul>
         </div>
         <div className="sidebar-footer">
@@ -322,12 +326,6 @@ function Layout() {
             </span>
             <span className="sidebar-footer-label">Group Notices</span>
           </button>
-          <Link to="/admin/panel" className="sidebar-footer-link">
-            <span className="sidebar-footer-icon">
-              <i className="fas fa-cogs" aria-hidden="true" />
-            </span>
-            <span className="sidebar-footer-label">Admin Panel</span>
-          </Link>
         </div>
       </aside>
 
@@ -346,25 +344,20 @@ function Layout() {
         </div>
       )}
 
-      <Outlet />
+      <Outlet context={{ dashboardView }} />
       <Footer />
     </div>
   )
 }
 
 function App() {
-  const [bootPhase, setBootPhase] = useState('skeleton') // 'skeleton' -> 'ready'
-
-  useEffect(() => {
-    const timer = setTimeout(() => setBootPhase('ready'), 1000)
-    return () => clearTimeout(timer)
-  }, [])
-
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={bootPhase === 'skeleton' ? <DashboardSkeleton /> : <Dashboard />} />
+        <Route index element={<Dashboard />} />
         <Route path="admin/panel" element={<AdminPanel />} />
+        <Route path="admin/scorecard" element={<ScorecardConfig />} />
+        <Route path="dashboard/settings" element={<DashboardSettings />} />
         {SIDEBAR_MODULES.map((module) => {
           const siblings = module.children.map((c) => ({
             name: c.name,

@@ -148,10 +148,16 @@
 }
 
 .ap-group-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 10px;
+  padding-top: 10px;
   padding-bottom: 12px;
+  margin-top: -10px;
+  background: #fff;
   border-bottom: 1px solid #f1f5f9;
   font-size: 12px;
   font-weight: 700;
@@ -159,6 +165,7 @@
   letter-spacing: 0.06em;
   color: #1e293b;
   text-transform: uppercase;
+  transition: box-shadow 0.15s ease;
 }
 
 .ap-group-icon {
@@ -207,6 +214,7 @@
   line-height: 20px;
   color: #2563eb;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   transition: color 0.15s ease;
 }

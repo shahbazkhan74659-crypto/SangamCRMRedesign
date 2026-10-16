@@ -1,12 +1,29 @@
+import { useEffect, useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import './Dashboard.css'
 import DashboardColumn from './DashboardColumn'
+import DashboardSkeleton from './DashboardSkeleton'
 import Tile from './Tile'
 import ResultBreakdownCard from './ResultBreakdownCard'
-import { openTiles, periodicTiles, ACCENTS } from '../data/dashboardTiles'
+import { DASHBOARD_DATASETS, ACCENTS } from '../data/dashboardTiles'
 
 const TODAY_LABEL = 'Today (08/10/2026)'
 
 function Dashboard() {
+  const [loading, setLoading] = useState(true)
+  const { dashboardView } = useOutletContext() ?? {}
+  const { openTiles, periodicTiles, result } = DASHBOARD_DATASETS[dashboardView] ?? DASHBOARD_DATASETS.mine
+
+  useEffect(() => {
+    setLoading(true)
+    const timer = setTimeout(() => setLoading(false), 1000)
+    return () => clearTimeout(timer)
+  }, [dashboardView])
+
+  if (loading) {
+    return <DashboardSkeleton />
+  }
+
   return (
     <div className="dashboard-body">
       <DashboardColumn title="Open" icon="fa-folder-open" status={{ label: 'Active', dot: true }}>
@@ -34,27 +51,24 @@ function Dashboard() {
       >
         <ResultBreakdownCard
           title="Tickets"
-          count={0}
+          count={result.tickets.count}
           accent={ACCENTS.tickets}
           columns={3}
-          items={[
-            { label: 'High', value: 0, dot: '#f43f5e' },
-            { label: 'Medium', value: 0, dot: '#f59e0b' },
-            { label: 'Low', value: 0, dot: '#94a3b8' },
-          ]}
+          items={result.tickets.items}
         />
-        <Tile title="Completed Activities" count={0} accent={ACCENTS.activities} badge={null} fullWidth />
+        <Tile
+          title="Completed Activities"
+          count={result.completedActivities}
+          accent={ACCENTS.activities}
+          badge={null}
+          fullWidth
+        />
         <ResultBreakdownCard
           title="Opportunities"
-          count={0}
+          count={result.opportunities.count}
           accent={ACCENTS.opportunities}
           columns={2}
-          items={[
-            { label: 'Negotiation/Review', value: '$0', pill: true, pillColor: '#10b981' },
-            { label: 'On Hold', value: '$0', pill: true, pillColor: '#f43f5e' },
-            { label: 'Closed Won', value: '$0', pill: true, pillColor: '#10b981' },
-            { label: 'Closed Lost', value: '$0', pill: true, pillColor: '#f43f5e' },
-          ]}
+          items={result.opportunities.items}
         />
       </DashboardColumn>
     </div>

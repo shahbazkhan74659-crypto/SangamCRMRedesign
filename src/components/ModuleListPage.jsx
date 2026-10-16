@@ -216,7 +216,7 @@ export default function ModuleListPage({ config, siblings = [], modulePath, grou
 
   useEffect(() => {
     setLoading(true)
-    const timer = setTimeout(() => setLoading(false), 500)
+    const timer = setTimeout(() => setLoading(false), 1000)
     return () => clearTimeout(timer)
   }, [modulePath])
 

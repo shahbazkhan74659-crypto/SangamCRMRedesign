@@ -7,8 +7,8 @@ import Footer from './components/Footer'
 import ModuleListPage from './components/ModuleListPage'
 import DetailPage from './components/DetailPage'
 import AdminPanel from './components/AdminPanel'
-import DashboardSettings from './components/DashboardSettings'
 import ScorecardConfig from './components/ScorecardConfig'
+import DashboardSettings from './components/DashboardSettings'
 import { getModuleConfig, getModulePath } from './data/moduleListConfigs'
 
 const CI = ['Create', 'Import']
@@ -173,14 +173,8 @@ function Layout() {
           </a>
         </div>
         <div className="global-search">
-          <svg className="global-search-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"
-            />
-          </svg>
-          <input type="text" placeholder="Global Search..." />
-          <kbd className="global-search-kbd">Ctrl + G</kbd>
+          <input type="text" placeholder="Global Search (Ctrl + G)" />
+          <i className="fas fa-search global-search-icon" aria-hidden="true" />
         </div>
 
         <HeaderToolbar />

@@ -43,23 +43,25 @@
 }
 
 .icon-call-campaign-circle {
-  width: 19px;
-  height: 19px;
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 50%;
+  background-color: #fff;
 }
 
 .icon-call-campaign-svg {
-  color: inherit;
+  color: #22c058;
 }
 
 .icon-calendar {
   font-size: 14px;
 }
 
-.icon-sampark {
-  font-size: 14px;
+.icon-sampark-svg {
+  color: inherit;
 }
 
 .icon-live-dashboard {
@@ -103,15 +105,37 @@
 
 .badge-new {
   position: absolute;
-  bottom: -10px;
-  right: -10px;
-  background: #10b981;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #00b894;
   color: #fff;
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 700;
-  line-height: 11.2px;
-  padding: 1px 5px;
-  border-radius: 6px;
+  letter-spacing: 0.5px;
+  line-height: 13px;
+  padding: 0 6px;
+  border-radius: 8px;
+  white-space: nowrap;
+  animation: badge-new-pulse 1.4s ease-in-out infinite;
+}
+
+/* The live CRM's NEW pill breathes: a translucent teal ring grows and shrinks. */
+@keyframes badge-new-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px rgba(0, 184, 148, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(0, 184, 148, 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-new {
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(0, 184, 148, 0.45);
+  }
 }
 
 .badge-count {
@@ -133,7 +157,7 @@
   width: 1px;
   height: 20px;
   margin: 0 8px;
-  border-right: 1px solid rgba(51, 65, 85, 0.7);
+  border-right: 1px solid #fff;
   list-style: none;
 }
 
@@ -214,8 +238,8 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: none;
-  background: linear-gradient(to top right, #2563eb, #6366f1);
+  border: 2px solid #fff;
+  background: #2d2d9f;
   color: #fff;
   display: flex;
   align-items: center;
@@ -226,7 +250,7 @@
 }
 
 .profile-name {
-  color: #e2e8f0;
+  color: #fff;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -234,7 +258,7 @@
 
 .profile-caret {
   display: inline-block;
-  color: #94a3b8;
+  color: #fff;
   font-size: 14px;
   margin-left: 4px;
   transition: transform 0.08s ease, color 0.15s ease;

@@ -71,8 +71,22 @@ function HeaderToolbar() {
 
       <li className="toolbar-item" title="Sampark Setu Connectivity">
         <a className="toolbar-link" href="#">
-          <i className="fas fa-network-wired icon-sampark toolbar-icon" />
-          <NewBadge />
+          <svg
+            className="icon-sampark-svg"
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="10" fill="currentColor" />
+            <path
+              d="M7.4 0.2C5.8 6 13.8 11.5 12.6 19.8"
+              fill="none"
+              stroke="#3a5199"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
         </a>
       </li>
 

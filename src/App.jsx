@@ -124,6 +124,17 @@ const DASHBOARD_VIEW_BY_OPTION = {
   'Selected Teams Dashboard': 'team',
 }
 
+// Name of the sidebar module whose list or detail page is open, or null.
+function findOpenModuleName(pathname) {
+  for (const module of SIDEBAR_MODULES) {
+    for (const item of module.children) {
+      const path = getModulePath(module.label, item.name)
+      if (pathname === path || pathname.startsWith(`${path}/`)) return item.name
+    }
+  }
+  return null
+}
+
 function Layout() {
   const [moduleSearch, setModuleSearch] = useState('')
   const [flyout, setFlyout] = useState(null)
@@ -133,6 +144,7 @@ function Layout() {
   const location = useLocation()
   const isDashboard = location.pathname === '/'
   const dashboardView = DASHBOARD_VIEW_BY_OPTION[dashboardLabel] ?? 'mine'
+  const moduleName = findOpenModuleName(location.pathname)
 
   const showFlyout = (e, actions) => {
     const rect = e.currentTarget.getBoundingClientRect()
@@ -177,7 +189,7 @@ function Layout() {
           <i className="fas fa-search global-search-icon" aria-hidden="true" />
         </div>
 
-        <HeaderToolbar />
+        <HeaderToolbar isDashboard={isDashboard} moduleName={moduleName} />
       </header>
 
       {isDashboard && (
@@ -237,6 +249,15 @@ function Layout() {
                     {option}
                   </button>
                 ))}
+                <div className="dashboard-menu-divider" />
+                <p className="dashboard-menu-heading">Reports</p>
+                <button
+                  type="button"
+                  className="dashboard-menu-item"
+                  onClick={() => setDashboardMenuOpen(false)}
+                >
+                  Live Call Dashboard
+                </button>
               </div>
             )}
           </div>

@@ -183,6 +183,12 @@
   text-transform: uppercase;
 }
 
+.dashboard-menu-divider {
+  height: 1px;
+  margin: 6px 0;
+  background-color: #e3e6f0;
+}
+
 .dashboard-menu-item {
   display: block;
   width: 100%;
